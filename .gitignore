@@ -1,0 +1,21 @@
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+myvenv/
+env/
+
+# Django
+db.sqlite3
+db_backup*.sqlite3
+*.log
+media/
+
+# Secret files
+.env
+
+# VS Code
+.vscode/

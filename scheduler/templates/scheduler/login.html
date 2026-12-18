@@ -1,0 +1,391 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Authentication | Automatic Crew Scheduler</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <!-- HEADER -->
+        <div class="auth-header">
+            <h1>Welcome to ACS</h1>
+            <p>Automatic Crew Scheduler</p>
+        </div>
+
+        <!-- SIGN IN / CREATE ACCOUNT -->
+        <div class="auth-tabs">
+
+            <button type="button"
+                    id="signinTab"
+                    onclick="showTab('signin')">
+                Sign In
+            </button>
+
+            <button type="button"
+                    id="registerTab"
+                    onclick="showTab('register')">
+                Create Account
+            </button>
+
+        </div>
+
+        <!-- MANAGER / STAFF -->
+        <div class="auth-role">
+
+            <button type="button"
+                    id="managerButton"
+                    onclick="selectRole('Manager')">
+                Manager
+            </button>
+
+            <button type="button"
+                    id="staffButton"
+                    onclick="selectRole('Staff')">
+                Staff
+            </button>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        {% if error %}
+            <div class="form-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <!-- SUCCESS MESSAGE -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="form-success">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- SIGN IN SECTION -->
+        <div id="signinSection">
+
+            <form method="POST"
+                  action="{% url 'scheduler:user_login' %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="account_type"
+                       id="loginRole"
+                       value="Staff">
+
+                <div class="form-group">
+
+                    <label>Username or Email</label>
+
+                    <input type="text"
+                           name="username"
+                           placeholder="Enter username or email"
+                           required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Password</label>
+
+                    <input type="password"
+                           name="password"
+                           placeholder="Enter password"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="auth-submit">
+                    Sign In
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- STAFF REGISTRATION SECTION -->
+        <div id="staffRegisterSection"
+             style="display: none;">
+
+            <h2>Staff Registration</h2>
+
+            <p>Create your Staff account.</p>
+
+            <form method="POST"
+                  action="{% url 'scheduler:user_register' %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="registration_type"
+                       value="Staff">
+
+                {% if form.errors %}
+                    <div class="form-error">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+
+                    <label for="{{ form.full_name.id_for_label }}">
+                        Full Name
+                    </label>
+
+                    {{ form.full_name }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="{{ form.email.id_for_label }}">
+                        Email Address
+                    </label>
+
+                    {{ form.email }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="{{ form.password1.id_for_label }}">
+                        Password
+                    </label>
+
+                    {{ form.password1 }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="{{ form.password2.id_for_label }}">
+                        Confirm Password
+                    </label>
+
+                    {{ form.password2 }}
+
+                </div>
+
+                <button type="submit"
+                        class="auth-submit">
+                    Create Staff Account
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- MANAGER REGISTRATION SECTION -->
+        <div id="managerRegisterSection"
+             style="display: none;">
+
+            <h2>Manager Registration</h2>
+
+            <p>
+                Create your Manager account.
+                Your account will need Admin approval
+                before you can access the Manager Dashboard.
+            </p>
+
+            <form method="POST"
+                  action="{% url 'scheduler:user_register' %}">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="registration_type"
+                       value="Manager">
+
+                {% if form.errors %}
+                    <div class="form-error">
+                        {{ form.errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-group">
+
+                    <label>Full Name</label>
+
+                    {{ form.full_name }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Email Address</label>
+
+                    {{ form.email }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Password</label>
+
+                    {{ form.password1 }}
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Confirm Password</label>
+
+                    {{ form.password2 }}
+
+                </div>
+
+                <button type="submit"
+                        class="auth-submit">
+                    Submit Manager Registration
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- BUTTON FUNCTIONALITY -->
+    <script>
+
+        let selectedRole = "{{ selected_role|default:'Staff' }}";
+
+        const initialTab = "{{ active_tab|default:'signin' }}";
+
+
+        function showTab(tab) {
+
+            const signinSection =
+                document.getElementById("signinSection");
+
+            const staffRegisterSection =
+                document.getElementById("staffRegisterSection");
+
+            const managerRegisterSection =
+                document.getElementById("managerRegisterSection");
+
+            const signinTab =
+                document.getElementById("signinTab");
+
+            const registerTab =
+                document.getElementById("registerTab");
+
+            if (tab === "signin") {
+
+                signinSection.style.display = "block";
+
+                staffRegisterSection.style.display = "none";
+
+                managerRegisterSection.style.display = "none";
+
+                signinTab.classList.add("active");
+
+                registerTab.classList.remove("active");
+
+            } else {
+
+                signinSection.style.display = "none";
+
+                signinTab.classList.remove("active");
+
+                registerTab.classList.add("active");
+
+                updateRole();
+
+            }
+
+        }
+
+
+        function selectRole(role) {
+
+            selectedRole = role;
+
+            updateRole();
+
+        }
+
+
+        function updateRole() {
+
+            const managerButton =
+                document.getElementById("managerButton");
+
+            const staffButton =
+                document.getElementById("staffButton");
+
+            const loginRole =
+                document.getElementById("loginRole");
+
+            const signinSection =
+                document.getElementById("signinSection");
+
+            const staffRegisterSection =
+                document.getElementById("staffRegisterSection");
+
+            const managerRegisterSection =
+                document.getElementById("managerRegisterSection");
+
+            managerButton.classList.remove("active");
+
+            staffButton.classList.remove("active");
+
+            if (selectedRole === "Manager") {
+
+                managerButton.classList.add("active");
+
+                managerRegisterSection.style.display = "block";
+
+                staffRegisterSection.style.display = "none";
+
+            } else {
+
+                staffButton.classList.add("active");
+
+                staffRegisterSection.style.display = "block";
+
+                managerRegisterSection.style.display = "none";
+
+            }
+
+            loginRole.value = selectedRole;
+
+            // Keep registration sections hidden during Sign In
+            if (signinSection.style.display !== "none") {
+
+                staffRegisterSection.style.display = "none";
+
+                managerRegisterSection.style.display = "none";
+
+            }
+
+        }
+
+
+        // INITIAL PAGE SETTINGS
+        updateRole();
+
+        showTab(initialTab);
+
+    </script>
+
+</body>
+</html>

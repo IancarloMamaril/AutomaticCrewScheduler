@@ -1,0 +1,2291 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title|default:"Manager Section" }} | ACS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #eeeeee;
+            color: #262626;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 214px;
+            min-width: 214px;
+            background: #080808;
+            color: white;
+            padding: 25px 19px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            text-align: center;
+            padding: 0 5px 38px;
+            color: #ffcc00;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .brand::after {
+            content: "CREW SCHEDULER";
+            display: block;
+            color: white;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-top: 3px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .sidebar-menu a:hover {
+            background: #292929;
+        }
+
+        .sidebar-menu a.active {
+            background: #ed292f;
+            color: white;
+        }
+
+        .sidebar-menu a[href*="time-off"],
+        .sidebar-menu a[href*="shift-swaps"],
+        .sidebar-menu a[href*="rules"],
+        .sidebar-menu a[href*="reports"],
+        .sidebar-menu a[href*="settings"] {
+            display: none !important;
+        }
+
+        .logout-form {
+            margin-top: 35px;
+        }
+
+        .logout-form button {
+            width: 100%;
+            background: #ffcc00;
+            color: #111;
+            border: none;
+            border-radius: 6px;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-form button:hover {
+            background: #e6b800;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px 35px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 29px;
+            color: #171717;
+        }
+
+        .description {
+            color: #777;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* CARDS */
+
+        .card {
+            background: white;
+            border-radius: 13px;
+            padding: 23px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #222;
+            font-size: 20px;
+            margin-bottom: 17px;
+        }
+
+        .card h3 {
+            font-family: Georgia, 'Times New Roman', serif;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        /* FORMS */
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #444;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #dedede;
+            border-radius: 7px;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            background: #fff;
+            color: #333;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #e6b800;
+            box-shadow: 0 0 0 2px rgba(255, 204, 0, 0.15);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        /* BUTTONS */
+
+        .btn {
+            display: inline-block;
+            border: none;
+            border-radius: 6px;
+            padding: 11px 16px;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #ffcc00;
+            color: #111;
+        }
+
+        .btn-primary:hover {
+            background: #e6b800;
+        }
+
+        .btn-success {
+            background: #21865a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #176b46;
+        }
+
+        .btn-danger {
+            background: #ed292f;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c91e25;
+        }
+
+        .btn-warning {
+            background: #ffcc00;
+            color: #111;
+        }
+
+        .btn-secondary {
+            background: #555;
+            color: white;
+        }
+
+        .btn-light {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* TABLES */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #eeeeee;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            color: #555;
+            background: #f7f7f7;
+            font-weight: bold;
+        }
+
+        td {
+            color: #444;
+        }
+
+        tbody tr:hover {
+            background: #fffdf3;
+        }
+
+        /* STATUS BADGES */
+
+        .badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-approved,
+        .badge-published,
+        .badge-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-rejected,
+        .badge-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-cancelled,
+        .badge-revoked {
+            background: #e2e3e5;
+            color: #495057;
+        }
+
+        .badge-generated,
+        .badge-draft {
+            background: #fff4c2;
+            color: #795d00;
+        }
+
+        /* ALERT MESSAGES */
+
+        .message {
+            padding: 14px 16px;
+            margin-bottom: 13px;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .message.info {
+            background: #fff9dc;
+            color: #795d00;
+        }
+
+        /* EMPTY STATES */
+
+        .empty {
+            padding: 30px 15px;
+            text-align: center;
+            color: #888;
+            font-size: 13px;
+            background: #f7f7f7;
+            border-radius: 9px;
+        }
+
+        /* ASSIGNMENT CARDS */
+
+        .assignment-card {
+            border: 1px solid #eeeeee;
+            border-radius: 9px;
+            padding: 18px;
+            margin-bottom: 13px;
+            background: white;
+        }
+
+        .assignment-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .assignment-name {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 17px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .assignment-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 13px;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 14px;
+        }
+
+        .assignment-details strong {
+            display: inline-block;
+            color: #444;
+            margin-bottom: 5px;
+        }
+
+        /* OTHER ELEMENTS */
+
+        .warning-list {
+            padding-left: 20px;
+            color: #856404;
+            font-size: 13px;
+        }
+
+        .warning-list li {
+            margin-bottom: 8px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            margin-bottom: 0;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #eeeeee;
+            margin: 20px 0;
+        }
+
+        .small-text {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .checkbox-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .checkbox-list label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+
+        .checkbox-list input {
+            width: auto;
+            accent-color: #e6b800;
+        }
+
+        /* GENERATOR CREW SELECTION */
+
+        .crew-selection {
+            border: 1px solid #eeeeee;
+            border-radius: 9px;
+            padding: 17px;
+            background: #fafafa;
+            margin-bottom: 18px;
+        }
+
+        .crew-selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .crew-selection-header h3 {
+            margin-bottom: 0;
+        }
+
+        .select-all-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .select-all-label input {
+            width: auto;
+            accent-color: #e6b800;
+        }
+
+        .crew-selection-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .crew-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 7px;
+            padding: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .crew-option:hover {
+            border-color: #e6b800;
+            background: #fffdf3;
+        }
+
+        .crew-option input {
+            width: auto;
+            accent-color: #e6b800;
+            cursor: pointer;
+        }
+
+        .crew-option span {
+            font-size: 13px;
+            color: #333;
+        }
+
+        .crew-selection-note {
+            margin-top: 13px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .inline-form {
+            display: inline;
+        }
+
+        details summary {
+            color: #444;
+            transition: 0.2s;
+        }
+
+        details summary:hover {
+            color: #b38c00;
+        }
+
+        /* MANUAL ASSIGNMENTS */
+
+        .manual-assignment-row {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            background: #fafafa;
+            border: 1px solid #e5e5e5;
+            border-radius: 9px;
+            padding: 16px;
+            margin-bottom: 13px;
+        }
+
+        .manual-assignment-row .form-group {
+            margin-bottom: 0;
+            min-width: 0;
+        }
+
+        .manual-assignment-row .remove-assignment-row {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .manual-assignment-row select,
+        .manual-assignment-row input {
+            min-width: 0;
+        }
+
+        .manual-info {
+            background: #fff9dc;
+            border-left: 4px solid #ffcc00;
+            padding: 13px 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 13px;
+        }
+
+        .manual-assignment-card {
+            border: 1px solid #eeeeee;
+            background: #fafafa;
+            border-radius: 9px;
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .manual-row-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .manual-row-heading strong {
+            font-size: 13px;
+            color: #333;
+        }
+
+        .manual-form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .manual-count {
+            color: #888;
+            font-size: 12px;
+        }
+
+        /* FOOTER */
+
+        .main::after {
+            content: "Automatic Crew Scheduler © 2026";
+            display: block;
+            background: #080808;
+            color: #999;
+            text-align: center;
+            padding: 25px 15px;
+            margin-top: auto;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1100px) {
+            .manual-assignment-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .manual-assignment-row .remove-assignment-row {
+                width: fit-content;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .main {
+                padding: 25px 22px 0;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 18px;
+            }
+
+            .brand {
+                padding-bottom: 20px;
+            }
+
+            .sidebar-menu {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .logout-form {
+                margin-top: 15px;
+            }
+
+            .main {
+                padding: 22px 16px 0;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .manual-assignment-row {
+                grid-template-columns: 1fr;
+            }
+
+            .manual-assignment-row .remove-assignment-row {
+                width: 100%;
+            }
+
+            .manual-form-footer {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .sidebar-menu {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 17px;
+            }
+
+            .actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">ACS</div>
+
+        <nav class="sidebar-menu">
+            <a href="{% url 'scheduler:manager_dashboard' %}">
+                Dashboard
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'staff' %}"
+               class="{% if title == 'Crew Management' %}active{% endif %}">
+                Staff
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'availability' %}"
+               class="{% if title == 'Staff Availability' %}active{% endif %}">
+                Availability
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'time-off' %}">
+                Time Off
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'crew-leave-requests' %}"
+               class="{% if title == 'Crew Leave Requests' %}active{% endif %}">
+                Crew Leave Requests
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'shift-swaps' %}">
+                Shift Swaps
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'schedule' %}"
+               class="{% if title == 'Staff Schedule' %}active{% endif %}">
+                Schedule
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'rules' %}">
+                Rules
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'reports' %}">
+                Reports
+            </a>
+
+            <a href="{% url 'scheduler:manager_section' 'settings' %}">
+                Settings
+            </a>
+        </nav>
+
+        <form class="logout-form" method="POST" action="{% url 'scheduler:user_logout' %}">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+        </form>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>{{ title|default:"Manager Section" }}</h1>
+                <p class="description">
+                    {{ description|default:"Manage your crew scheduling system." }}
+                </p>
+            </div>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message
+                    {% if message.tags == 'success' %}success
+                    {% elif message.tags == 'error' %}error
+                    {% elif message.tags == 'warning' %}warning
+                    {% else %}info{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- CREW LEAVE REQUESTS -->
+
+        {% if title == 'Crew Leave Requests' %}
+
+            <div class="grid">
+
+                <div class="card">
+                    <h3>Pending Requests</h3>
+                    <h2>{{ pending_count|default:0 }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Approved Requests</h3>
+                    <h2>{{ approved_count|default:0 }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Rejected Requests</h3>
+                    <h2>{{ rejected_count|default:0 }}</h2>
+                </div>
+
+                <div class="card">
+                    <h3>Cancelled / Revoked</h3>
+                    <h2>{{ cancelled_count|default:0 }} / {{ revoked_count|default:0 }}</h2>
+                </div>
+
+            </div>
+
+            <div class="card">
+                <h2>Filter Leave Requests</h2>
+
+                <form method="GET" class="filter-form">
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status">
+                            <option value="All" {% if selected_status == 'All' %}selected{% endif %}>
+                                All Statuses
+                            </option>
+
+                            {% for value, label in leave_status_choices %}
+                                <option value="{{ value }}"
+                                    {% if selected_status == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Crew Member</label>
+                        <select name="crew">
+                            <option value="">All Crew Members</option>
+
+                            {% for crew in crew_members %}
+                                <option value="{{ crew.id }}"
+                                    {% if selected_crew == crew.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ crew.full_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>From Date</label>
+                        <input type="date" name="start_date"
+                               value="{{ start_filter|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>To Date</label>
+                        <input type="date" name="end_date"
+                               value="{{ end_filter|date:'Y-m-d' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit">Apply Filters</button>
+                        <a class="btn btn-light" href="{{ request.path }}">Clear</a>
+                    </div>
+
+                </form>
+            </div>
+
+            {% if leave_conflict_request %}
+                <div class="card">
+                    <h2>Review Existing Schedule Conflicts</h2>
+
+                    <p>
+                        <strong>{{ leave_conflict_request.crew_member.full_name }}</strong>
+                        has existing assignments during the requested leave period.
+                    </p>
+
+                    <p class="small-text">
+                        {{ leave_conflict_request.start_date }}
+                        to
+                        {{ leave_conflict_request.end_date }}
+                    </p>
+
+                    {% if conflict_assignments %}
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Station</th>
+                                        <th>Shift</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for assignment in conflict_assignments %}
+                                        <tr>
+                                            <td>
+                                                {{ assignment.assignment_date|default:assignment.schedule.schedule_date }}
+                                            </td>
+                                            <td>{{ assignment.station.station_name }}</td>
+                                            <td>{{ assignment.shift.shift_name }}</td>
+                                            <td>{{ assignment.time_in }} - {{ assignment.time_out }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="empty">No conflicting assignments found.</p>
+                    {% endif %}
+
+                    <form method="POST" class="form-group">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="approve_leave">
+                        <input type="hidden" name="leave_request_id"
+                               value="{{ leave_conflict_request.id }}">
+                        <input type="hidden" name="confirm_conflicts" value="yes">
+
+                        <label>Manager Comment (Optional)</label>
+                        <textarea name="manager_comment"
+                                  placeholder="Enter a comment..."></textarea>
+
+                        <div class="actions">
+                            <button class="btn btn-success" type="submit"
+                                    onclick="return confirm('Approve this leave request despite the existing schedule conflicts?')">
+                                Confirm Approval
+                            </button>
+
+                            <a class="btn btn-light" href="{{ request.path }}">Go Back</a>
+                        </div>
+                    </form>
+                </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="section-heading">
+                    <h2>Leave Request Records</h2>
+                    <span class="badge badge-pending">
+                        {{ pending_count }} Pending
+                    </span>
+                </div>
+
+                {% if leave_requests %}
+                    {% for leave in leave_requests %}
+
+                        <div class="assignment-card">
+
+                            <div class="assignment-header">
+                                <div>
+                                    <div class="assignment-name">
+                                        {{ leave.crew_member.full_name }}
+                                    </div>
+                                    <p class="small-text">
+                                        Employee ID: {{ leave.crew_member.employee_id|default:"Not assigned" }}
+                                    </p>
+                                </div>
+
+                                <span class="badge
+                                    {% if leave.status == 'Pending' %}badge-pending
+                                    {% elif leave.status == 'Approved' %}badge-approved
+                                    {% elif leave.status == 'Rejected' %}badge-rejected
+                                    {% elif leave.status == 'Cancelled' %}badge-cancelled
+                                    {% else %}badge-revoked{% endif %}">
+                                    {{ leave.status }}
+                                </span>
+                            </div>
+
+                            <div class="assignment-details">
+                                <div>
+                                    <strong>Start Date</strong><br>
+                                    {{ leave.start_date }}
+                                </div>
+
+                                <div>
+                                    <strong>End Date</strong><br>
+                                    {{ leave.end_date }}
+                                </div>
+
+                                <div>
+                                    <strong>Leave Type</strong><br>
+                                    {{ leave.leave_type }}
+                                </div>
+
+                                <div>
+                                    <strong>Submitted</strong><br>
+                                    {{ leave.submitted_at|date:"M d, Y H:i" }}
+                                </div>
+                            </div>
+
+                            <p style="font-size:13px; margin-bottom:10px;">
+                                <strong>Reason:</strong> {{ leave.reason }}
+                            </p>
+
+                            {% if leave.manager_comment %}
+                                <p style="font-size:13px; margin-bottom:10px;">
+                                    <strong>Manager Comment:</strong>
+                                    {{ leave.manager_comment }}
+                                </p>
+                            {% endif %}
+
+                            {% if leave.decided_by %}
+                                <p class="small-text">
+                                    Processed by {{ leave.decided_by.username }}
+                                    {% if leave.decided_at %}
+                                        on {{ leave.decided_at|date:"M d, Y H:i" }}
+                                    {% endif %}
+                                </p>
+                            {% endif %}
+
+                            {% if leave.status == 'Pending' %}
+                                <hr class="divider">
+
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="leave_request_id"
+                                           value="{{ leave.id }}">
+                                    <input type="hidden" name="status_filter"
+                                           value="{{ selected_status }}">
+
+                                    <div class="form-group">
+                                        <label>Manager Comment</label>
+                                        <textarea name="manager_comment"
+                                                  placeholder="Optional for approval; required for rejection..."></textarea>
+                                    </div>
+
+                                    <div class="actions">
+                                        <button class="btn btn-success"
+                                                type="submit"
+                                                name="action"
+                                                value="approve_leave"
+                                                onclick="return confirm('Approve this leave request?')">
+                                            Approve
+                                        </button>
+
+                                        <button class="btn btn-danger"
+                                                type="submit"
+                                                name="action"
+                                                value="reject_leave"
+                                                onclick="return confirm('Reject this leave request?')">
+                                            Reject
+                                        </button>
+                                    </div>
+                                </form>
+
+                            {% elif leave.status == 'Approved' %}
+                                <hr class="divider">
+
+                                <form method="POST">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="revoke_leave">
+                                    <input type="hidden" name="leave_request_id"
+                                           value="{{ leave.id }}">
+
+                                    <div class="form-group">
+                                        <label>Reason for Revocation</label>
+                                        <textarea name="manager_comment"
+                                                  required
+                                                  placeholder="Explain why this approved leave is being revoked..."></textarea>
+                                    </div>
+
+                                    <button class="btn btn-danger"
+                                            type="submit"
+                                            onclick="return confirm('Are you sure you want to revoke this approved leave?')">
+                                        Revoke Approved Leave
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                            {% if leave.history.all %}
+                                <details style="margin-top:15px;">
+                                    <summary style="cursor:pointer; font-size:13px; font-weight:bold;">
+                                        View Request History
+                                    </summary>
+
+                                    <div style="margin-top:12px;">
+                                        {% for history in leave.history.all %}
+                                            <p class="small-text" style="margin-bottom:8px;">
+                                                {{ history.previous_status|default:"New" }}
+                                                →
+                                                {{ history.new_status }}
+                                                {% if history.changed_by %}
+                                                    by {{ history.changed_by.username }}
+                                                {% endif %}
+                                                on {{ history.changed_at|date:"M d, Y H:i" }}
+                                                {% if history.comment %}
+                                                    <br>Comment: {{ history.comment }}
+                                                {% endif %}
+                                            </p>
+                                        {% endfor %}
+                                    </div>
+                                </details>
+                            {% endif %}
+
+                        </div>
+
+                    {% endfor %}
+                {% else %}
+                    <div class="empty">No leave requests found.</div>
+                {% endif %}
+            </div>
+
+        <!-- STAFF MANAGEMENT -->
+
+        {% elif title == 'Crew Management' %}
+
+            <div class="card">
+                <div class="section-heading">
+                    <h2>Crew Members</h2>
+                    <span class="badge badge-generated">
+                        {{ crew_members|length }} Records
+                    </span>
+                </div>
+
+                {% if crew_members %}
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for crew in crew_members %}
+                                    <tr>
+                                        <td>{{ crew.employee_id|default:"-" }}</td>
+                                        <td>{{ crew.full_name }}</td>
+                                        <td>{{ crew.department|default:"Not assigned" }}</td>
+                                        <td>{{ crew.position|default:"-" }}</td>
+                                        <td>
+                                            <span class="badge
+                                                {% if crew.status == 'Available' %}badge-available
+                                                {% elif crew.status == 'Inactive' %}badge-inactive
+                                                {% else %}badge-generated{% endif %}">
+                                                {{ crew.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a class="btn btn-primary"
+                                               href="{{ request.path }}?crew_id={{ crew.id }}">
+                                                View
+                                            </a>
+
+                                            <a class="btn btn-light"
+                                               href="{{ request.path }}?crew_id={{ crew.id }}&edit=1">
+                                                Edit
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty">No crew members registered yet.</div>
+                {% endif %}
+            </div>
+
+            {% if selected_crew_member %}
+
+                <div class="card">
+                    <h2>
+                        {% if edit_mode %}
+                            Edit Crew Member
+                        {% else %}
+                            Crew Member Details
+                        {% endif %}
+                    </h2>
+
+                    {% if edit_mode %}
+
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="edit_crew">
+                            <input type="hidden" name="crew_member_id"
+                                   value="{{ selected_crew_member.id }}">
+
+                            <div class="grid">
+
+                                <div class="form-group">
+                                    <label>Full Name</label>
+                                    <input type="text" name="full_name"
+                                           value="{{ selected_crew_member.full_name }}"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Contact Number</label>
+                                    <input type="text" name="contact_number"
+                                           value="{{ selected_crew_member.contact_number }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Position</label>
+                                    <input type="text" name="position"
+                                           value="{{ selected_crew_member.position }}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Department</label>
+                                    <select name="department">
+                                        <option value="">No Department</option>
+                                        {% for department in departments %}
+                                            <option value="{{ department.id }}"
+                                                {% if selected_crew_member.department_id == department.id %}selected{% endif %}>
+                                                {{ department.department_name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select name="status" required>
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}"
+                                                {% if selected_crew_member.status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+                                <label>Assigned Stations</label>
+
+                                <div class="checkbox-list">
+                                    {% for station in stations %}
+                                        <label>
+                                            <input type="checkbox"
+                                                   name="stations"
+                                                   value="{{ station.id }}"
+                                                   {% if station in selected_crew_member.stations.all %}checked{% endif %}>
+                                            {{ station.station_name }}
+                                            ({{ station.department.department_name }})
+                                        </label>
+                                    {% empty %}
+                                        <span class="small-text">No stations available.</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="actions">
+                                <button class="btn btn-success" type="submit">
+                                    Save Changes
+                                </button>
+
+                                <a class="btn btn-light"
+                                   href="{{ request.path }}?crew_id={{ selected_crew_member.id }}">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+
+                    {% else %}
+
+                        <div class="grid">
+                            <div>
+                                <p><strong>Employee ID</strong></p>
+                                <p>{{ selected_crew_member.employee_id|default:"-" }}</p>
+                            </div>
+
+                            <div>
+                                <p><strong>Full Name</strong></p>
+                                <p>{{ selected_crew_member.full_name }}</p>
+                            </div>
+
+                            <div>
+                                <p><strong>Department</strong></p>
+                                <p>{{ selected_crew_member.department|default:"Not assigned" }}</p>
+                            </div>
+
+                            <div>
+                                <p><strong>Position</strong></p>
+                                <p>{{ selected_crew_member.position|default:"-" }}</p>
+                            </div>
+
+                            <div>
+                                <p><strong>Contact Number</strong></p>
+                                <p>{{ selected_crew_member.contact_number|default:"-" }}</p>
+                            </div>
+
+                            <div>
+                                <p><strong>Status</strong></p>
+                                <p>{{ selected_crew_member.status }}</p>
+                            </div>
+                        </div>
+
+                        <hr class="divider">
+
+                        <h3>Assigned Stations</h3>
+                        <p>
+                            {% for station in selected_crew_member.stations.all %}
+                                <span class="badge badge-generated">{{ station.station_name }}</span>
+                            {% empty %}
+                                <span class="small-text">No stations assigned.</span>
+                            {% endfor %}
+                        </p>
+
+                        <div class="actions" style="margin-top:15px;">
+                            <a class="btn btn-primary"
+                               href="{{ request.path }}?crew_id={{ selected_crew_member.id }}&edit=1">
+                                Edit Crew Member
+                            </a>
+                        </div>
+
+                    {% endif %}
+                </div>
+
+                <div class="card">
+                    <h2>Crew Availability</h2>
+
+                    <h3>Weekly Availability</h3>
+
+                    {% for availability in crew_availabilities %}
+                        <div class="assignment-card">
+                            <strong>{{ availability.day }}</strong>
+                            <p class="small-text">
+                                Preferred shifts:
+                                {% for shift in availability.preferred_shifts.all %}
+                                    {{ shift.shift_name }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    No preferred shifts recorded.
+                                {% endfor %}
+                            </p>
+                        </div>
+                    {% empty %}
+                        <p class="empty">No weekly availability submitted.</p>
+                    {% endfor %}
+
+                    <hr class="divider">
+
+                    <h3>Specific Date Availability</h3>
+
+                    {% for availability in specific_availabilities %}
+                        <div class="assignment-card">
+                            <strong>{{ availability.availability_date }}</strong>
+                            <p class="small-text">
+                                Preferred shifts:
+                                {% for shift in availability.preferred_shifts.all %}
+                                    {{ shift.shift_name }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    No preferred shifts recorded.
+                                {% endfor %}
+                            </p>
+                        </div>
+                    {% empty %}
+                        <p class="empty">No specific date availability submitted.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="card">
+                    <h2>Published Assignments</h2>
+
+                    {% for assignment in crew_assignments %}
+                        <div class="assignment-card">
+                            <strong>{{ assignment.assignment_date|default:assignment.schedule.schedule_date }}</strong>
+                            <p>{{ assignment.station.station_name }}</p>
+                            <p class="small-text">
+                                {{ assignment.shift.shift_name }}
+                                ({{ assignment.time_in }} - {{ assignment.time_out }})
+                            </p>
+                        </div>
+                    {% empty %}
+                        <p class="empty">No published assignments found.</p>
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+
+        <!-- AVAILABILITY PAGE -->
+
+        {% elif title == 'Staff Availability' %}
+
+            <div class="card">
+                <h2>Weekly Crew Availability</h2>
+
+                {% if weekly_availability_records %}
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Crew Member</th>
+                                    <th>Department</th>
+                                    <th>Day</th>
+                                    <th>Preferred Shifts</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for record in weekly_availability_records %}
+                                    <tr>
+                                        <td>{{ record.crew_member.full_name }}</td>
+                                        <td>{{ record.crew_member.department|default:"-" }}</td>
+                                        <td>{{ record.day }}</td>
+                                        <td>
+                                            {% for shift in record.preferred_shifts.all %}
+                                                {{ shift.shift_name }}{% if not forloop.last %}, {% endif %}
+                                            {% empty %}
+                                                No preference recorded
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty">No weekly availability records found.</p>
+                {% endif %}
+            </div>
+
+        <!-- SCHEDULE MANAGEMENT -->
+
+        {% elif title == 'Staff Schedule' %}
+
+            <!-- AUTOMATIC SCHEDULE GENERATOR -->
+
+            <div class="card">
+                <h2>Generate Automatic Schedule</h2>
+
+                <p class="small-text" style="margin-bottom:16px;">
+                    Select a starting date and ending date, then choose which
+                    available crew members should be included in the schedule.
+                    The system will consider station assignments, shift preferences,
+                    approved leave, and scheduling rules.
+                    Generated schedules remain unpublished until you publish them.
+                </p>
+
+                <form method="POST" id="generateScheduleForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="generate_schedule">
+
+                    <div class="grid">
+
+                        <div class="form-group">
+                            <label>Schedule Start Date</label>
+                            <input type="date"
+                                   name="start_date"
+                                   value="{{ selected_start_date|date:'Y-m-d' }}"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Schedule End Date</label>
+                            <input type="date"
+                                   name="end_date"
+                                   value="{{ selected_end_date|date:'Y-m-d' }}"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="crew-selection">
+
+                        <div class="crew-selection-header">
+                            <h3>Select Crew Members</h3>
+
+                            <label class="select-all-label">
+                                <input type="checkbox" id="selectAllCrew">
+                                Select All
+                            </label>
+                        </div>
+
+                        {% if available_crew_members %}
+
+                            <div class="crew-selection-list">
+
+                                {% for crew in available_crew_members %}
+
+                                    <label class="crew-option">
+                                        <input
+                                            type="checkbox"
+                                            class="crew-checkbox"
+                                            name="crew_members"
+                                            value="{{ crew.id }}"
+                                        >
+
+                                        <span>
+                                            <strong>{{ crew.full_name }}</strong>
+                                            <br>
+                                            <small>
+                                                {{ crew.employee_id|default:"No Employee ID" }}
+                                                |
+                                                {{ crew.position|default:"No Position" }}
+                                            </small>
+                                        </span>
+                                    </label>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <p class="crew-selection-note">
+                                Select the crew members you want included in this
+                                schedule. Every selected crew member will be given
+                                at least one assignment when possible.
+                            </p>
+
+                        {% else %}
+
+                            <p class="empty">
+                                No available crew members found.
+                                Please register or update your crew members first.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        {% if not available_crew_members %}disabled{% endif %}
+                        onclick="return confirm('Generate a new schedule using the selected crew members?')"
+                    >
+                        Generate Schedule
+                    </button>
+
+                </form>
+            </div>
+
+            <!-- MANUAL ASSIGNMENTS -->
+
+            <div class="card">
+
+                <div class="section-heading">
+                    <h2>Add Manual Assignments</h2>
+                    <span class="badge badge-generated">Manager Control</span>
+                </div>
+
+                <p class="small-text" style="margin-bottom:18px;">
+                    Manually assign crew members to stations and shifts.
+                    Add as many assignment rows as required.
+                    All assignments will remain unpublished until the schedule is published.
+                </p>
+
+                {% if selected_schedule %}
+
+                    {% if selected_schedule.status != 'Published' %}
+
+                        <div class="manual-info">
+                            <strong>Selected Schedule:</strong>
+                            {{ selected_schedule.start_date|default:selected_schedule.schedule_date }}
+
+                            {% if selected_schedule.end_date %}
+                                – {{ selected_schedule.end_date }}
+                            {% endif %}
+
+                            <span class="badge badge-draft" style="margin-left:8px;">
+                                {{ selected_schedule.status }}
+                            </span>
+                        </div>
+
+                        <form method="POST" id="manualAssignmentForm">
+                            {% csrf_token %}
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="add_manual_assignments">
+
+                            <input type="hidden"
+                                   name="schedule_id"
+                                   value="{{ selected_schedule.id }}">
+
+                            <div class="section-heading">
+                                <h3>Assignment Details</h3>
+
+                                <button type="button"
+                                        class="btn btn-primary"
+                                        id="addAssignmentRow">
+                                    + Add Another Assignment
+                                </button>
+                            </div>
+
+                            <div id="manualAssignmentRows">
+
+                                <div class="manual-assignment-row">
+
+                                    <div class="form-group">
+                                        <label>Crew Member</label>
+
+                                        <select name="manual_crew_member" required>
+                                            <option value="">Select Crew Member</option>
+
+                                            {% for crew in available_crew_members %}
+                                                <option value="{{ crew.id }}">
+                                                    {{ crew.full_name }}
+                                                    ({{ crew.employee_id }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Assignment Date</label>
+
+                                        <input
+                                            type="date"
+                                            name="manual_assignment_date"
+                                            min="{{ selected_schedule.start_date|default:selected_schedule.schedule_date|date:'Y-m-d' }}"
+                                            max="{{ selected_schedule.end_date|default:selected_schedule.schedule_date|date:'Y-m-d' }}"
+                                            required
+                                        >
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Station</label>
+
+                                        <select name="manual_station" required>
+                                            <option value="">Select Station</option>
+
+                                            {% for station in swap_stations %}
+                                                <option value="{{ station.id }}">
+                                                    {{ station.station_name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Shift</label>
+
+                                        <select name="manual_shift" required>
+                                            <option value="">Select Shift</option>
+
+                                            {% for shift in swap_shifts %}
+                                                <option value="{{ shift.id }}">
+                                                    {{ shift.shift_name }}
+                                                    ({{ shift.start_time|time:'g:i A' }} -
+                                                    {{ shift.end_time|time:'g:i A' }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger remove-assignment-row"
+                                        onclick="removeManualAssignment(this)"
+                                        disabled
+                                    >
+                                        Remove
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <hr class="divider">
+
+                            <div class="form-group">
+                                <label>Reason for Manual Assignments</label>
+
+                                <textarea
+                                    name="manual_reason"
+                                    maxlength="300"
+                                    required
+                                    placeholder="Explain why these manual assignments are needed..."
+                                ></textarea>
+                            </div>
+
+                            <div class="manual-form-footer">
+
+                                <span class="manual-count" id="assignmentRowCount">
+                                    1 assignment added
+                                </span>
+
+                                <button type="submit" class="btn btn-success">
+                                    Save All Assignments
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% else %}
+
+                        <div class="message warning">
+                            This schedule has already been published.
+                            Manual assignments cannot be added.
+                        </div>
+
+                    {% endif %}
+
+                {% else %}
+
+                    <div class="empty">
+                        Generate or select a schedule before adding manual assignments.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- VIEW SCHEDULE -->
+
+            <div class="card">
+                <h2>View Schedule</h2>
+
+                <form method="GET" class="filter-form">
+                    <div class="form-group">
+                        <label>Select a Date</label>
+                        <input type="date"
+                               name="schedule_date"
+                               value="{{ selected_date|date:'Y-m-d' }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit">
+                            View Schedule
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- SCHEDULE INFORMATION -->
+
+            <div class="card">
+                <div class="section-heading">
+                    <h2>Schedule Information</h2>
+
+                    {% if selected_schedule %}
+                        <span class="badge
+                            {% if selected_schedule.status == 'Published' %}badge-published
+                            {% elif selected_schedule.status == 'Draft' %}badge-draft
+                            {% else %}badge-generated{% endif %}">
+                            {{ selected_schedule.status }}
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if selected_schedule %}
+
+                    <div class="grid">
+                        <div>
+                            <p class="small-text">Schedule Start</p>
+                            <strong>
+                                {{ selected_schedule.start_date|default:selected_schedule.schedule_date }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <p class="small-text">Schedule End</p>
+                            <strong>
+                                {{ selected_schedule.end_date|default:selected_schedule.schedule_date }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <p class="small-text">Created By</p>
+                            <strong>
+                                {{ selected_schedule.created_by.username|default:"System" }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <p class="small-text">Created On</p>
+                            <strong>
+                                {{ selected_schedule.created_at|date:"M d, Y H:i" }}
+                            </strong>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <p class="empty">
+                        No schedule exists for {{ selected_date }}.
+                        Generate a schedule using the form above.
+                    </p>
+                {% endif %}
+            </div>
+
+            {% if selected_schedule %}
+
+                <!-- SCHEDULING WARNINGS -->
+
+                <div class="card">
+                    <h2>Scheduling Warnings</h2>
+
+                    {% if schedule_warnings %}
+                        <div class="message warning">
+                            There are {{ schedule_warnings|length }}
+                            scheduling or coverage warning(s).
+                            Review and correct these issues before publishing.
+                        </div>
+
+                        <ul class="warning-list">
+                            {% for warning in schedule_warnings %}
+                                <li>{{ warning }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="message success">
+                            No scheduling or coverage warnings were found.
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- COVERAGE REQUIREMENTS -->
+
+                <div class="card">
+                    <h2>Coverage Requirements</h2>
+
+                    {% if coverage_requirements %}
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Station</th>
+                                        <th>Shift</th>
+                                        <th>Required Crew</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for requirement in coverage_requirements %}
+                                        <tr>
+                                            <td>{{ requirement.station.station_name }}</td>
+                                            <td>{{ requirement.shift.shift_name }}</td>
+                                            <td>{{ requirement.required_headcount }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="empty">
+                            No active coverage requirements have been configured.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <!-- GENERATED ASSIGNMENTS -->
+
+                <div class="card">
+                    <div class="section-heading">
+                        <h2>Generated Assignments</h2>
+                        <span class="badge badge-generated">
+                            {{ generated_assignments|length }} Assignments
+                        </span>
+                    </div>
+
+                    {% if generated_assignments %}
+
+                        {% for assignment in generated_assignments %}
+
+                            <div class="assignment-card">
+
+                                <div class="assignment-header">
+                                    <div>
+                                        <div class="assignment-name">
+                                            {{ assignment.crew_member.full_name }}
+                                        </div>
+
+                                        <p class="small-text">
+                                            {{ assignment.crew_member.employee_id|default:"No Employee ID" }}
+                                        </p>
+                                    </div>
+
+                                    <div class="actions">
+                                        {% if assignment.is_locked %}
+                                            <span class="badge badge-approved">Locked</span>
+                                        {% else %}
+                                            <span class="badge badge-generated">Unlocked</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="assignment-details">
+                                    <div>
+                                        <strong>Assignment Date</strong><br>
+                                        {{ assignment.assignment_date|default:assignment.schedule.schedule_date }}
+                                    </div>
+
+                                    <div>
+                                        <strong>Station</strong><br>
+                                        {{ assignment.station.station_name }}
+                                    </div>
+
+                                    <div>
+                                        <strong>Shift</strong><br>
+                                        {{ assignment.shift.shift_name }}
+                                    </div>
+
+                                    <div>
+                                        <strong>Working Time</strong><br>
+                                        {{ assignment.time_in }} - {{ assignment.time_out }}
+                                    </div>
+
+                                    <div>
+                                        <strong>Total Hours</strong><br>
+                                        {{ assignment.total_hours }}
+                                    </div>
+                                </div>
+
+                                {% if selected_schedule.status == 'Generated' or selected_schedule.status == 'Draft' %}
+
+                                    <div class="actions">
+
+                                        {% if not assignment.is_locked %}
+                                            <a class="btn btn-primary"
+                                               href="{{ request.path }}?schedule_date={{ selected_date|date:'Y-m-d' }}&edit_assignment={{ assignment.id }}">
+                                                Edit Assignment
+                                            </a>
+                                        {% endif %}
+
+                                        <form method="POST" class="inline-form">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action"
+                                                   value="toggle_assignment_lock">
+                                            <input type="hidden" name="assignment_id"
+                                                   value="{{ assignment.id }}">
+
+                                            <button class="btn {% if assignment.is_locked %}btn-secondary{% else %}btn-warning{% endif %}"
+                                                    type="submit"
+                                                    onclick="return confirm('{% if assignment.is_locked %}Unlock{% else %}Lock{% endif %} this assignment?')">
+                                                {% if assignment.is_locked %}
+                                                    Unlock Assignment
+                                                {% else %}
+                                                    Lock Assignment
+                                                {% endif %}
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+                        <p class="empty">
+                            No assignments have been generated for this schedule.
+                        </p>
+                    {% endif %}
+                </div>
+
+                <!-- EDIT ASSIGNMENT -->
+
+                {% if selected_assignment %}
+
+                    <div class="card">
+                        <h2>Edit Assignment</h2>
+
+                        <p class="small-text" style="margin-bottom:15px;">
+                            Editing the assignment for
+                            <strong>{{ selected_assignment.crew_member.full_name }}</strong>
+                            on
+                            <strong>{{ selected_assignment.assignment_date|default:selected_assignment.schedule.schedule_date }}</strong>.
+                        </p>
+
+                        {% if selected_assignment.is_locked %}
+
+                            <div class="message warning">
+                                This assignment is locked. Unlock it before editing.
+                            </div>
+
+                        {% else %}
+
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="edit_assignment">
+                                <input type="hidden" name="assignment_id"
+                                       value="{{ selected_assignment.id }}">
+
+                                <div class="grid">
+
+                                    <div class="form-group">
+                                        <label>Crew Member</label>
+                                        <select name="crew_member" required>
+                                            {% for crew in swap_crew_members %}
+                                                <option value="{{ crew.id }}"
+                                                    {% if selected_assignment.crew_member_id == crew.id %}selected{% endif %}>
+                                                    {{ crew.full_name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Station</label>
+                                        <select name="station" required>
+                                            {% for station in swap_stations %}
+                                                <option value="{{ station.id }}"
+                                                    {% if selected_assignment.station_id == station.id %}selected{% endif %}>
+                                                    {{ station.station_name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label>Shift</label>
+                                        <select name="shift" required>
+                                            {% for shift in swap_shifts %}
+                                                <option value="{{ shift.id }}"
+                                                    {% if selected_assignment.shift_id == shift.id %}selected{% endif %}>
+                                                    {{ shift.shift_name }}
+                                                    ({{ shift.start_time }} - {{ shift.end_time }})
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Reason for Change</label>
+                                    <textarea name="reason"
+                                              required
+                                              placeholder="Explain why this assignment needs to be changed..."></textarea>
+                                </div>
+
+                                <div class="actions">
+                                    <button class="btn btn-success" type="submit"
+                                            onclick="return confirm('Save these assignment changes?')">
+                                        Save Assignment
+                                    </button>
+
+                                    <a class="btn btn-light"
+                                       href="{{ request.path }}?schedule_date={{ selected_date|date:'Y-m-d' }}">
+                                        Cancel
+                                    </a>
+                                </div>
+                            </form>
+
+                        {% endif %}
+                    </div>
+
+                {% endif %}
+
+                <!-- PUBLISH SCHEDULE -->
+
+                {% if selected_schedule.status == 'Generated' or selected_schedule.status == 'Draft' %}
+
+                    <div class="card">
+                        <h2>Publish Schedule</h2>
+
+                        {% if generated_assignments %}
+
+                            {% if schedule_warnings %}
+                                <div class="message warning">
+                                    Publishing is currently blocked because
+                                    scheduling or coverage warnings remain.
+                                    Correct the issues and review the schedule again.
+                                </div>
+                            {% else %}
+                                <div class="message success">
+                                    No scheduling warnings were found.
+                                    You may publish this schedule.
+                                </div>
+                            {% endif %}
+
+                            <form method="POST">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="publish_schedule">
+                                <input type="hidden" name="schedule_id"
+                                       value="{{ selected_schedule.id }}">
+
+                                <button class="btn btn-success"
+                                        type="submit"
+                                        {% if schedule_warnings %}disabled{% endif %}
+                                        onclick="return confirm('Publish this schedule? Crew Members will be able to view their assignments.')">
+                                    Publish Schedule
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <p class="empty">
+                                You cannot publish an empty schedule.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                {% elif selected_schedule.status == 'Published' %}
+
+                    <div class="card">
+                        <div class="message success">
+                            This schedule has already been published.
+                            Crew Members can view their assignments.
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+        {% else %}
+
+            <div class="card">
+                <h2>{{ title }}</h2>
+                <p class="empty">
+                    This section is currently not available in the Manager interface.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </main>
+</div>
+
+<script>
+    // SELECT ALL CREW MEMBERS
+
+    const selectAllCrew = document.getElementById("selectAllCrew");
+    const crewCheckboxes = document.querySelectorAll(".crew-checkbox");
+
+    if (selectAllCrew) {
+        selectAllCrew.addEventListener("change", function () {
+            crewCheckboxes.forEach(function (checkbox) {
+                checkbox.checked = selectAllCrew.checked;
+            });
+        });
+    }
+
+    // UPDATE SELECT ALL WHEN INDIVIDUAL CREW IS SELECTED
+
+    crewCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", function () {
+            const totalCrew = crewCheckboxes.length;
+            const selectedCrew = document.querySelectorAll(
+                ".crew-checkbox:checked"
+            ).length;
+
+            if (selectAllCrew) {
+                selectAllCrew.checked =
+                    totalCrew > 0 && selectedCrew === totalCrew;
+
+                selectAllCrew.indeterminate =
+                    selectedCrew > 0 && selectedCrew < totalCrew;
+            }
+        });
+    });
+
+    // MANUAL ASSIGNMENT ROWS
+
+    const manualRowsContainer = document.getElementById("manualAssignmentRows");
+    const addAssignmentRowButton = document.getElementById("addAssignmentRow");
+
+    function updateManualAssignmentCount() {
+        if (!manualRowsContainer) return;
+
+        const rows = manualRowsContainer.querySelectorAll(
+            ".manual-assignment-row"
+        );
+
+        const countLabel = document.getElementById("assignmentRowCount");
+
+        if (countLabel) {
+            countLabel.textContent =
+                rows.length + (rows.length === 1
+                    ? " assignment added"
+                    : " assignments added");
+        }
+
+        rows.forEach(function (row) {
+            const removeButton = row.querySelector(".remove-assignment-row");
+
+            if (removeButton) {
+                removeButton.disabled = rows.length === 1;
+            }
+        });
+    }
+
+    if (addAssignmentRowButton && manualRowsContainer) {
+        addAssignmentRowButton.addEventListener("click", function () {
+
+            const firstRow = manualRowsContainer.querySelector(
+                ".manual-assignment-row"
+            );
+
+            if (!firstRow) return;
+
+            const newRow = firstRow.cloneNode(true);
+
+            newRow.querySelectorAll("select").forEach(function (select) {
+                select.selectedIndex = 0;
+            });
+
+            newRow.querySelectorAll("input").forEach(function (input) {
+                input.value = "";
+            });
+
+            manualRowsContainer.appendChild(newRow);
+
+            updateManualAssignmentCount();
+        });
+    }
+
+    function removeManualAssignment(button) {
+        if (!manualRowsContainer) return;
+
+        const rows = manualRowsContainer.querySelectorAll(
+            ".manual-assignment-row"
+        );
+
+        if (rows.length > 1) {
+            button.closest(".manual-assignment-row").remove();
+            updateManualAssignmentCount();
+        }
+    }
+
+    updateManualAssignmentCount();
+
+    // CONFIRM MANUAL ASSIGNMENTS
+
+    const manualAssignmentForm = document.getElementById(
+        "manualAssignmentForm"
+    );
+
+    if (manualAssignmentForm) {
+        manualAssignmentForm.addEventListener("submit", function (event) {
+            if (!confirm("Save all manual assignments to this schedule?")) {
+                event.preventDefault();
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

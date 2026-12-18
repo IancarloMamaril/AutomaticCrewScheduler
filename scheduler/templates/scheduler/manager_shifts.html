@@ -1,0 +1,319 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Shift Management | ACS</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                <h2>ACS</h2>
+                <p>CREW SCHEDULER</p>
+            </div>
+
+            <nav class="sidebar-menu">
+
+                <a href="{% url 'scheduler:manager_dashboard' %}">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'staff' %}">
+                    Staff
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'availability' %}">
+                    Availability
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'time-off' %}">
+                    Time Off
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'shift-swaps' %}">
+                    Shift Swaps
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'schedule' %}">
+                    Schedule
+                </a>
+
+                <a href="{% url 'scheduler:manager_shifts' %}" class="active">
+                    Shift Management
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'rules' %}">
+                    Rules
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'reports' %}">
+                    Reports
+                </a>
+
+                <a href="{% url 'scheduler:manager_section' 'settings' %}">
+                    Settings
+                </a>
+
+            </nav>
+
+            <!-- LOGOUT -->
+            <form method="POST" action="{% url 'scheduler:user_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <p class="dashboard-label">MANAGER</p>
+
+                    <h1>Shift Management</h1>
+
+                    <p>
+                        Manage and update your crew working schedules.
+                    </p>
+                </div>
+
+                <div class="manager-profile">
+
+                    <span class="profile-icon">M</span>
+
+                    <div>
+                        <strong>{{ request.user.username }}</strong>
+                        <small>Manager</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- DJANGO MESSAGES -->
+            {% if messages %}
+
+                <div class="messages-container">
+
+                    {% for message in messages %}
+
+                        <div class="alert-message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- SHIFT MANAGEMENT -->
+            <section class="dashboard-card">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h2>Shift Schedules</h2>
+
+                        <p>
+                            Edit the shift name and working hours below.
+                        </p>
+                    </div>
+
+                    <span class="card-icon">🕒</span>
+
+                </div>
+
+
+                {% for shift in shifts %}
+
+                    <div class="shift-management-item">
+
+                        <div class="shift-management-heading">
+
+                            <h3>{{ shift.shift_name }}</h3>
+
+                            <span class="shift-time-display">
+                                {{ shift.start_time|time:"g:i A" }}
+                                -
+                                {{ shift.end_time|time:"g:i A" }}
+                            </span>
+
+                        </div>
+
+
+                        <form method="POST" class="shift-edit-form">
+
+                            {% csrf_token %}
+
+                            <input
+                                type="hidden"
+                                name="shift_id"
+                                value="{{ shift.id }}"
+                            >
+
+
+                            <!-- SHIFT NAME -->
+                            <div class="shift-form-group">
+
+                                <label for="shift_name_{{ shift.id }}">
+                                    Shift Name
+                                </label>
+
+                                <select
+                                    id="shift_name_{{ shift.id }}"
+                                    name="shift_name"
+                                    required
+                                >
+
+                                    {% for value, label in shift_choices %}
+
+                                        <option
+                                            value="{{ value }}"
+                                            {% if shift.shift_name == value %}
+                                                selected
+                                            {% endif %}
+                                        >
+                                            {{ label }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+
+                            <!-- START TIME -->
+                            <div class="shift-form-group">
+
+                                <label for="start_time_{{ shift.id }}">
+                                    Start Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    id="start_time_{{ shift.id }}"
+                                    name="start_time"
+                                    value="{{ shift.start_time|time:'H:i' }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <!-- END TIME -->
+                            <div class="shift-form-group">
+
+                                <label for="end_time_{{ shift.id }}">
+                                    End Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    id="end_time_{{ shift.id }}"
+                                    name="end_time"
+                                    value="{{ shift.end_time|time:'H:i' }}"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <!-- SAVE BUTTON -->
+                            <button
+                                type="submit"
+                                class="save-shift-btn"
+                            >
+                                Save Changes
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% empty %}
+
+                    <div class="empty-state">
+
+                        <p>No shift records found.</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+
+            <!-- INFORMATION -->
+            <section class="dashboard-card shift-note">
+
+                <div class="card-heading">
+
+                    <div>
+                        <h2>Shift Management Information</h2>
+
+                        <p>
+                            Important reminders for managers.
+                        </p>
+                    </div>
+
+                    <span class="card-icon">ℹ️</span>
+
+                </div>
+
+                <ul class="shift-information-list">
+
+                    <li>
+                        Only approved managers can edit shift schedules.
+                    </li>
+
+                    <li>
+                        Changes are saved directly to the database.
+                    </li>
+
+                    <li>
+                        Crew members can view the latest saved shift times.
+                    </li>
+
+                    <li>
+                        Overnight shifts can end on the following day.
+                    </li>
+
+                </ul>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                Automatic Crew Scheduler © 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

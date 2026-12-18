@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Availability</title>
+</head>
+
+<body>
+
+    <h1>My Availability</h1>
+
+    <h2>Welcome, {{ crew_member.full_name }}!</h2>
+
+    <p>Employee ID: {{ crew_member.employee_id }}</p>
+
+    <p>Department: {{ crew_member.department }}</p>
+
+    <hr>
+
+    <h3>Weekly Availability</h3>
+    <p>Set your regular available days and working hours.</p>
+
+    <h3>Specific Date Availability</h3>
+    <p>Set your available hours for a particular date.</p>
+
+    <a href="{% url 'scheduler:crew_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</body>
+
+</html>

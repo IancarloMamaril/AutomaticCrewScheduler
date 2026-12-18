@@ -1,0 +1,85 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Automatic Crew Scheduler</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+
+        <div class="logo">
+            Automatic Crew Scheduler
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+    </nav>
+
+
+    <!-- HOMEPAGE CONTENT -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>Welcome to Automatic Crew Scheduler</h1>
+
+            <p>
+                A simple and organized system for managing
+                crew members and their work schedules.
+            </p>
+
+            
+<div class="buttons">
+    <a href="{% url 'scheduler:user_login' %}" class="btn login-btn">
+        Login
+    </a>
+
+    <a href="{% url 'scheduler:user_register' %}" class="btn register-btn">
+        Register
+    </a>
+</div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ABOUT SECTION -->
+    <section class="about" id="about">
+
+        <h2>About Our System</h2>
+
+        <p>
+            Automatic Crew Scheduler helps managers organize
+            crew members and manage their work schedules.
+            Crew members can also view their assigned schedules.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer id="contact">
+
+        <p>Automatic Crew Scheduler</p>
+        <p>© 2026 All Rights Reserved.</p>
+
+    </footer>
+
+</body>
+</html>

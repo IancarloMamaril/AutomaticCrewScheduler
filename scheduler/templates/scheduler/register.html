@@ -1,0 +1,93 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Registration | ACS</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-header">
+            <h1>Create Your System Account</h1>
+            <p>Automatic Crew Scheduler</p>
+        </div>
+
+        <div class="auth-role">
+            <span>STAFF REGISTRATION</span>
+        </div>
+
+        <div class="auth-tabs">
+            <a href="{% url 'scheduler:user_login' %}">
+                Sign In
+            </a>
+
+            <span class="active">
+                Create Account
+            </span>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="form-error">
+                    Please check the information you entered.
+                    {{ form.errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="{{ form.full_name.id_for_label }}">
+                    Full Name
+                </label>
+                {{ form.full_name }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">
+                    Email Address
+                </label>
+                {{ form.email }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">
+                    Password
+                </label>
+                {{ form.password1 }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">
+                    Confirm Password
+                </label>
+                {{ form.password2 }}
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Create Staff Account
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+            Already have an account?
+            <a href="{% url 'scheduler:user_login' %}">
+                Sign In
+            </a>
+        </div>
+
+    </div>
+
+</body>
+</html>

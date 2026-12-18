@@ -1,0 +1,215 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crew Dashboard | ACS</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="dashboard-page">
+
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="sidebar-logo">
+                <h2>ACS</h2>
+                <p>CREW SCHEDULER</p>
+            </div>
+
+            <nav class="sidebar-menu">
+
+                <a href="{% url 'scheduler:crew_dashboard' %}" class="active">
+                    Dashboard
+                </a>
+
+                <a href="{% url 'scheduler:my_availability' %}">
+                    My Availability
+                </a>
+
+                <a href="{% url 'scheduler:crew_schedule' %}">
+                    My Schedule
+                </a>
+
+                <a href="{% url 'scheduler:crew_department' %}">
+                    My Department
+                </a>
+
+                <a href="{% url 'scheduler:crew_station' %}">
+                    My Station
+                </a>
+
+                <a href="{% url 'scheduler:crew_leave' %}">
+                    Leave Requests
+                </a>
+
+                <a href="{% url 'scheduler:crew_attendance' %}"
+   class="{% if title == 'My Attendance' %}active{% endif %}"
+   style="display: none;">
+    My Attendance
+</a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <form method="POST" action="{% url 'scheduler:user_logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="dashboard-main">
+
+            <!-- HEADER -->
+            <header class="dashboard-header">
+
+                <div>
+                    <p class="dashboard-label">CREW DASHBOARD</p>
+
+                    <h1>
+                        Welcome, {{ crew_member.full_name }}!
+                    </h1>
+
+                    <p>
+                        Here's your personal scheduling overview.
+                    </p>
+                </div>
+
+                <div class="manager-profile">
+                    <div class="profile-icon">
+                        {{ crew_member.full_name|first|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ crew_member.full_name }}</strong>
+                        <small>Crew Member</small>
+                    </div>
+                </div>
+
+            </header>
+
+
+            <!-- SUMMARY CARDS -->
+            <section class="statistics">
+
+                <div class="stat-card">
+                    <span>Upcoming Shifts</span>
+                    <h2>{{ upcoming_shifts }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Pending Leave Requests</span>
+                    <h2>{{ pending_leave_requests }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Crew Status</span>
+                    <h2>{{ crew_member.status }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Employee ID</span>
+                    <h2>{{ crew_member.employee_id }}</h2>
+                </div>
+
+            </section>
+
+
+            <!-- DASHBOARD PANELS -->
+            <section class="dashboard-content">
+
+                <!-- MY INFORMATION -->
+                <div class="dashboard-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h2>My Information</h2>
+                            <p>Your registered crew information</p>
+                        </div>
+
+                        <span class="card-icon">👤</span>
+                    </div>
+
+                    <div class="schedule-placeholder"
+                         style="background: #ffffff; text-align: left; min-height: 170px;">
+
+                        <p><strong>Full Name:</strong>
+                            {{ crew_member.full_name }}
+                        </p>
+
+                        <p><strong>Employee ID:</strong>
+                            {{ crew_member.employee_id }}
+                        </p>
+
+                        <p><strong>Position:</strong>
+                            {{ crew_member.position|default:"Not assigned yet" }}
+                        </p>
+
+                        <p><strong>Department:</strong>
+                            {% if crew_member.department %}
+                                {{ crew_member.department.department_name }}
+                            {% else %}
+                                Not assigned yet
+                            {% endif %}
+                        </p>
+
+                        <p><strong>Status:</strong>
+                            {{ crew_member.status }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CREW WORK OVERVIEW -->
+                <div class="dashboard-card">
+
+                    <div class="card-heading">
+                        <div>
+                            <h2>My Work Overview</h2>
+                            <p>Your personal crew workspace</p>
+                        </div>
+
+                        <span class="card-icon">📋</span>
+                    </div>
+
+                    <div class="schedule-placeholder">
+
+                        <h3>Crew Workspace</h3>
+
+                        <p>
+                            View your work schedule, manage your availability,
+                            and monitor your attendance.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                Automatic Crew Scheduler © 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
